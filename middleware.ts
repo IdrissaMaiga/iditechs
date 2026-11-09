@@ -8,6 +8,13 @@ import { publicUrl } from "@/lib/public-url";
 const redirects: Record<string, string> = { "/company": "/", "/company/en": "/en", "/fr": "/" };
 
 export function middleware(req: NextRequest) {
+  const host = req.headers.get("host")?.split(":")[0]?.toLowerCase();
+  if (host === "www.iditechs.com") {
+    const url = req.nextUrl.clone();
+    url.host = "iditechs.com";
+    url.protocol = "https";
+    return NextResponse.redirect(url, 301);
+  }
   if (!isCompanyHost(req.headers.get("host"))) return NextResponse.next();
   const { pathname, searchParams } = req.nextUrl;
 
