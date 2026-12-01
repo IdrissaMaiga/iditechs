@@ -1,7 +1,7 @@
 import maxmind, { type CountryResponse, type Reader } from "maxmind";
 
 // IP -> ISO country code from a local DB-IP "IP to Country Lite" database (CC BY 4.0,
-// https://db-ip.com). On VPS2 the file lives in /opt/iditechs-web/geo, mounted read-only at
+// https://db-ip.com). On the server (iditechs-3-hetzner) the file lives in /opt/iditechs-web/geo, mounted read-only at
 // /geo and refreshed monthly by /etc/cron.monthly/iditechs-geoip. No IP leaves the server.
 const DB_PATH = process.env.GEOIP_DB || "/geo/country.mmdb";
 const RETRY_MS = 10 * 60_000;
