@@ -162,7 +162,7 @@ export function WhatsAppClient({ initialConversations, configured, webhookUrl, p
 
   return (
     <div style={{ minHeight: "100vh", background: "#0a0a0f", color: "#e5e5e5" }}>
-      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "80px 24px 24px" }}>
+      <div style={{ maxWidth: 1000, margin: "0 auto", padding: "120px 24px 24px" }}>
         {/* Header */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
