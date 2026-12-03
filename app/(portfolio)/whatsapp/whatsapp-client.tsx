@@ -76,18 +76,11 @@ export function WhatsAppClient({ initialConversations, configured, webhookUrl, p
   const inFlight = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const adminKey = typeof window !== "undefined" ? localStorage.getItem("iditechs_admin_key") || "" : "";
-
-  const headers = useCallback(() => ({
-    "Content-Type": "application/json",
-    "x-admin-key": adminKey,
-  }), [adminKey]);
-
   const loadConversations = useCallback(async () => {
-    if (inFlight.current || !adminKey) return;
+    if (inFlight.current) return;
     inFlight.current = true;
     try {
-      const res = await fetch("/api/whatsapp", { headers: headers() });
+      const res = await fetch("/api/whatsapp");
       const data = await res.json();
       if (data.ok) {
         setConversations(data.conversations.map((c: Record<string, unknown>) => ({
@@ -102,16 +95,15 @@ export function WhatsAppClient({ initialConversations, configured, webhookUrl, p
       }
     } catch { setLive(false); }
     finally { inFlight.current = false; }
-  }, [adminKey, headers]);
+  }, []);
 
   const loadMessages = useCallback(async (phone: string) => {
-    if (!adminKey) return;
     try {
-      const res = await fetch(`/api/whatsapp?phone=${phone}`, { headers: headers() });
+      const res = await fetch(`/api/whatsapp?phone=${phone}`);
       const data = await res.json();
       if (data.ok) setMessages(data.messages);
     } catch { /* ignore */ }
-  }, [adminKey, headers]);
+  }, []);
 
   useEffect(() => {
     if (!selected) return;
@@ -136,7 +128,7 @@ export function WhatsAppClient({ initialConversations, configured, webhookUrl, p
     try {
       await fetch("/api/whatsapp", {
         method: "POST",
-        headers: headers(),
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "send", to: selected, text: draft.trim() }),
       });
       setDraft("");
@@ -167,31 +159,6 @@ export function WhatsAppClient({ initialConversations, configured, webhookUrl, p
         c.lastBody?.toLowerCase().includes(q.toLowerCase())
       )
     : conversations;
-
-  // Admin key prompt
-  if (!adminKey) {
-    return (
-      <div style={{ minHeight: "100vh", background: "#0a0a0f", color: "#e5e5e5", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <div style={{ ...card, maxWidth: 400, textAlign: "center" }}>
-          <FiMessageSquare size={40} color="#25D366" style={{ marginBottom: 16 }} />
-          <h2 style={{ margin: "0 0 12px", fontSize: 20 }}>WhatsApp Manager</h2>
-          <p style={{ color: "#888", fontSize: 14, margin: "0 0 16px" }}>Enter admin key to continue</p>
-          <input
-            type="password"
-            placeholder="Admin API key"
-            style={{ ...input, width: "100%", marginBottom: 12 }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                localStorage.setItem("iditechs_admin_key", e.currentTarget.value);
-                window.location.reload();
-              }
-            }}
-          />
-          <p style={{ color: "#666", fontSize: 12 }}>Press Enter to save</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div style={{ minHeight: "100vh", background: "#0a0a0f", color: "#e5e5e5" }}>

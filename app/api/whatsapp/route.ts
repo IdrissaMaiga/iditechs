@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { isAdmin } from "@/lib/admin-auth";
+import { getOwner } from "@/lib/mail/owner";
 import { sendText, isConfigured } from "@/lib/whatsapp";
 
 export const runtime = "nodejs";
@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 // GET: list conversations or messages for a contact
 export async function GET(req: NextRequest) {
-  if (!isAdmin(req)) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  if (!(await getOwner())) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
 
   const phone = req.nextUrl.searchParams.get("phone");
 
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
 
 // POST: send a message or perform actions
 export async function POST(req: NextRequest) {
-  if (!isAdmin(req)) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  if (!(await getOwner())) return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   if (!isConfigured()) return NextResponse.json({ ok: false, error: "WhatsApp not configured" }, { status: 503 });
 
   const body = await req.json();
