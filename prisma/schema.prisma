@@ -156,6 +156,24 @@ model WaInstance {
   @@map("wa_instances")
 }
 
+model WaMessage {
+  id          String   @id @default(cuid())
+  waMessageId String?  @unique @map("wa_message_id")
+  phoneNumber String   @map("phone_number")
+  contactName String?  @map("contact_name")
+  direction   String   // inbound | outbound
+  type        String   @default("text")
+  body        String?
+  mediaUrl    String?  @map("media_url")
+  status      String   @default("sent")
+  timestamp   DateTime
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([phoneNumber, timestamp])
+  @@index([timestamp])
+  @@map("wa_messages")
+}
+
 // SMS, calls and notifications forwarded from the owner's Android phone (SmsForwarder webhook)
 model PhoneEvent {
   id         String   @id @default(cuid())
